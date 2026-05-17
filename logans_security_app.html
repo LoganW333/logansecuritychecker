@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#111827" />
+  <title>Logan's Security Checker</title>
+  <style>
+    :root {
+      --bg-one: #0f172a;
+      --bg-two: #172554;
+      --bg-three: #312e81;
+      --card: rgba(255, 255, 255, 0.92);
+      --text: #111827;
+      --muted: #64748b;
+      --line: rgba(15, 23, 42, 0.12);
+      --blue: #2563eb;
+      --cyan: #06b6d4;
+      --green: #16a34a;
+      --yellow: #ca8a04;
+      --orange: #ea580c;
+      --red: #dc2626;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+      --radius: 28px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: white;
+      background:
+        radial-gradient(circle at top left, rgba(6, 182, 212, 0.35), transparent 30%),
+        radial-gradient(circle at top right, rgba(236, 72, 153, 0.25), transparent 32%),
+        linear-gradient(135deg, var(--bg-one), var(--bg-two) 50%, var(--bg-three));
+      padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
+    }
+
+    .app {
+      width: min(1050px, 100%);
+      margin: 0 auto;
+      padding: 28px 0 42px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+      align-items: stretch;
+      margin-bottom: 22px;
+    }
+
+    .hero, .score-card, .panel {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .hero {
+      border-radius: var(--radius);
+      padding: 30px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.08));
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -70px;
+      top: -70px;
+      width: 220px;
+      height: 220px;
+      background: conic-gradient(from 90deg, #22c55e, #06b6d4, #6366f1, #f97316, #ef4444, #22c55e);
+      opacity: 0.35;
+      filter: blur(4px);
+      border-radius: 50%;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #e0f2fe;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .logo-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 22px #22c55e;
+    }
+
+    h1 {
+      font-size: clamp(2.35rem, 7vw, 5.25rem);
+      line-height: 0.92;
+      letter-spacing: -0.08em;
+      margin: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero p {
+      margin: 18px 0 0;
+      color: #dbeafe;
+      font-size: clamp(1rem, 2.4vw, 1.2rem);
+      line-height: 1.55;
+      max-width: 650px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .score-card {
+      border-radius: var(--radius);
+      padding: 24px;
+      background: rgba(15, 23, 42, 0.62);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .score-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .score-top span {
+      color: #bae6fd;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+    }
+
+    .shield {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #06b6d4, #2563eb);
+      box-shadow: 0 14px 30px rgba(37, 99, 235, 0.35);
+      font-size: 1.45rem;
+    }
+
+    .score-number {
+      font-size: clamp(4rem, 13vw, 7.2rem);
+      line-height: 0.85;
+      font-weight: 950;
+      letter-spacing: -0.08em;
+      color: #22c55e;
+      text-shadow: 0 18px 55px rgba(34, 197, 94, 0.3);
+      transition: color 250ms ease, text-shadow 250ms ease;
+    }
+
+    .score-label {
+      font-size: 1.35rem;
+      font-weight: 900;
+      margin: 2px 0 4px;
+    }
+
+    .score-message {
+      color: #cbd5e1;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .meter {
+      height: 16px;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #16a34a, #84cc16, #eab308, #f97316, #dc2626);
+      padding: 3px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .meter-pointer {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      width: 24px;
+      height: 24px;
+      border: 3px solid white;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      transform: translate(-50%, -50%);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      transition: left 250ms ease;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .security-context-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .context-card {
+      border-radius: 24px;
+      padding: 18px;
+      color: white;
+      min-height: 150px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .context-card::after {
+      content: "";
+      position: absolute;
+      width: 110px;
+      height: 110px;
+      right: -42px;
+      bottom: -48px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .context-card:nth-child(1) { background: linear-gradient(135deg, #2563eb, #06b6d4); }
+    .context-card:nth-child(2) { background: linear-gradient(135deg, #7c3aed, #db2777); }
+    .context-card:nth-child(3) { background: linear-gradient(135deg, #ea580c, #dc2626); }
+
+    .context-card span {
+      width: fit-content;
+      border-radius: 999px;
+      padding: 7px 10px;
+      background: rgba(255, 255, 255, 0.18);
+      font-size: 0.72rem;
+      font-weight: 950;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      position: relative;
+      z-index: 1;
+    }
+
+    .context-card h3 {
+      margin: 14px 0 8px;
+      font-size: 1.08rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .context-card p {
+      margin: 0;
+      line-height: 1.45;
+      color: rgba(255, 255, 255, 0.9);
+      position: relative;
+      z-index: 1;
+    }
+
+    .panel {
+      border-radius: var(--radius);
+      background: var(--card);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 22px 24px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.12), rgba(6, 182, 212, 0.12));
+    }
+
+    .panel-head h2 {
+      margin: 0 0 6px;
+      font-size: 1.25rem;
+    }
+
+    .panel-head p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    form {
+      padding: 18px;
+    }
+
+    .checklist {
+      display: grid;
+      gap: 10px;
+    }
+
+    .item {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 16px;
+      align-items: center;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: white;
+      cursor: pointer;
+      transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+      user-select: none;
+    }
+
+    .item:active {
+      transform: scale(0.99);
+    }
+
+    .item:hover {
+      border-color: rgba(37, 99, 235, 0.3);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+    }
+
+    .item input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .fake-box {
+      width: 30px;
+      height: 30px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 950;
+      color: white;
+      transition: all 160ms ease;
+      flex: 0 0 auto;
+    }
+
+    .item input:checked + .fake-box {
+      border-color: #2563eb;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
+    }
+
+    .item input:checked + .fake-box::before {
+      content: "✓";
+    }
+
+    .item:has(input:checked) {
+      background: #f8fbff;
+      border-color: rgba(37, 99, 235, 0.38);
+    }
+
+    .item-copy strong {
+      display: block;
+      font-size: 1.08rem;
+      margin-bottom: 3px;
+    }
+
+    .item-copy span {
+      color: var(--muted);
+      font-size: 0.98rem;
+      line-height: 1.35;
+    }
+
+    .pill {
+      color: white;
+      border-radius: 999px;
+      padding: 7px 10px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .low { background: #16a34a; }
+    .medium { background: #ca8a04; }
+    .high { background: #ea580c; }
+    .critical { background: #dc2626; }
+
+    .actions {
+      position: sticky;
+      bottom: 0;
+      display: flex;
+      gap: 10px;
+      padding: 14px 0 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0), white 28%);
+    }
+
+    button {
+      appearance: none;
+      border: 0;
+      border-radius: 18px;
+      padding: 15px 16px;
+      font-size: 1rem;
+      font-weight: 950;
+      cursor: pointer;
+      transition: transform 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+      min-height: 52px;
+      touch-action: manipulation;
+    }
+
+    button:active {
+      transform: translateY(1px) scale(0.99);
+    }
+
+    .submit {
+      flex: 1;
+      color: white;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      box-shadow: 0 16px 30px rgba(37, 99, 235, 0.28);
+    }
+
+    .reset {
+      color: #0f172a;
+      background: #e2e8f0;
+    }
+
+    .tip strong {
+      color: #0f172a;
+    }
+
+    .result-pop {
+      animation: pop 420ms ease;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.96); }
+      70% { transform: scale(1.035); }
+      100% { transform: scale(1); }
+    }
+
+    @media (max-width: 860px) {
+      header, main {
+        grid-template-columns: 1fr;
+      }
+
+      .security-context-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .score-card {
+        min-height: 300px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      body {
+        padding-left: 10px;
+        padding-right: 10px;
+      }
+
+      .app {
+        padding-top: 12px;
+      }
+
+      .hero, .score-card, .panel {
+        border-radius: 24px;
+      }
+
+      .hero, .score-card, .panel-head {
+        padding: 18px;
+      }
+
+      .context-card {
+        min-height: 140px;
+      }
+
+      form {
+        padding: 10px;
+      }
+
+      .item {
+        grid-template-columns: auto 1fr;
+        align-items: start;
+        padding: 13px;
+      }
+
+      .pill {
+        grid-column: 2;
+        justify-self: start;
+        margin-top: 2px;
+      }
+
+      .actions {
+        flex-direction: column;
+      }
+
+      .reset, .submit {
+        width: 100%;
+      }
+    }
+  
+
+    .report-section {
+      margin-top: 20px;
+      display: none;
+    }
+
+    .report-section.visible {
+      display: block;
+      animation: slideUp 360ms ease;
+    }
+
+    .report-controls {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.1), rgba(37, 99, 235, 0.12));
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .report-controls h2 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .report-controls p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .view-report-btn {
+      color: white;
+      background: linear-gradient(135deg, #16a34a, #06b6d4);
+      box-shadow: 0 14px 26px rgba(22, 163, 74, 0.22);
+      white-space: nowrap;
+    }
+
+    .report-body {
+      display: none;
+      padding: 16px;
+      background: #f8fafc;
+    }
+
+    .report-body.open {
+      display: grid;
+      gap: 12px;
+    }
+
+    .report-item {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px;
+      background: white;
+      display: grid;
+      gap: 10px;
+    }
+
+    .report-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .report-title-row h3 {
+      margin: 0;
+      font-size: 1.02rem;
+      color: #0f172a;
+    }
+
+    .report-status {
+      border-radius: 999px;
+      padding: 7px 10px;
+      font-size: 0.72rem;
+      font-weight: 950;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .status-selected {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .status-clear {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .report-item p {
+      margin: 0;
+      color: #475569;
+      line-height: 1.55;
+      font-size: 0.95rem;
+    }
+
+    .report-item p strong {
+      color: #0f172a;
+    }
+
+    .warning-box {
+      margin: 16px;
+      border-radius: 22px;
+      padding: 18px;
+      color: white;
+      background: linear-gradient(135deg, #7f1d1d, #dc2626 55%, #f97316);
+      box-shadow: 0 18px 38px rgba(220, 38, 38, 0.25);
+    }
+
+    .warning-box h3 {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+    }
+
+    .warning-box p {
+      margin: 0;
+      line-height: 1.55;
+      color: #fff7ed;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <section class="hero" aria-labelledby="app-title">
+        <div class="badge"><span class="logo-dot"></span> Mobile Security Checklist</div>
+        <h1 id="app-title">Logan's Security Checker</h1>
+        <p>Check anything that applies to your device or account setup. When you submit, your score shows how risky your current setup is. A score of 1 is safest and green. A score of 100 is least secure and red.</p>
+      </section>
+
+      <section class="score-card" id="scoreCard" aria-live="polite">
+        <div class="score-top">
+          <span>Insecurity Score</span>
+          <div class="shield" aria-hidden="true">🛡️</div>
+        </div>
+        <div>
+          <div class="score-number" id="scoreNumber">1</div>
+          <div class="score-label" id="scoreLabel">Very Secure</div>
+          <p class="score-message" id="scoreMessage">Nothing risky has been checked yet. Submit the checklist to see your result.</p>
+        </div>
+        <div class="meter" aria-hidden="true">
+          <div class="meter-pointer" id="meterPointer"></div>
+        </div>
+      </section>
+    </header>
+
+    <main>
+      <section class="security-context-grid" aria-label="Security facts and incidents">
+        <article class="context-card">
+          <span id="contextTypeOne">Security Fact</span>
+          <h3 id="contextTitleOne">Security starts with the basics.</h3>
+          <p id="contextTextOne">Small settings like updates, passwords, and permissions can make a big difference.</p>
+        </article>
+        <article class="context-card">
+          <span id="contextTypeTwo">Real-World Incident</span>
+          <h3 id="contextTitleTwo">Old mistakes still work.</h3>
+          <p id="contextTextTwo">Attackers often rely on repeated passwords, default logins, and missed patches.</p>
+        </article>
+        <article class="context-card">
+          <span id="contextTypeThree">Security Tip</span>
+          <h3 id="contextTitleThree">Make yourself harder to target.</h3>
+          <p id="contextTextThree">A few smart habits can stop many common attacks before they go anywhere.</p>
+        </article>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Security Risk Checklist</h2>
+          <p>Select the statements that are true. More severe risks add more points to your final score.</p>
+        </div>
+
+        <form id="securityForm">
+          <div class="checklist" id="checklist"></div>
+          <div class="actions">
+            <button class="submit" type="submit">Submit Security Check</button>
+            <button class="reset" type="button" id="resetButton">Reset</button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <section class="panel report-section" id="reportSection">
+      <div class="report-controls">
+        <div>
+          <h2>Security Report</h2>
+          <p>Your report includes explanations and remediation steps for all 20 security checks.</p>
+        </div>
+        <button class="view-report-btn" type="button" id="viewReportButton">View Security Report</button>
+      </div>
+      <div class="report-body" id="reportBody"></div>
+      <div class="warning-box">
+        <h3 id="securityStatementTitle">Security Reminder</h3>
+        <p id="securityStatementText">Good security is not about being perfect. It is about making yourself a harder target.</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const risks = [
+      {
+        title: "Default password is still being used",
+        desc: "Example: admin/admin, admin/password, 123456, or the password printed on the router label.",
+        severity: "critical",
+        weight: 12,
+        fix: "Change any default password immediately and use a unique password.",
+        explanation: "Default passwords are widely known and are often listed in manuals, online forums, and automated attack tools. Leaving one in place can allow someone to access the device with very little effort."
+      },
+      {
+        title: "Device or app is not updated",
+        desc: "The phone, computer, router, camera, or app has pending security updates.",
+        severity: "critical",
+        weight: 10,
+        fix: "Install updates and turn on automatic updates where possible.",
+        explanation: "Updates often fix security weaknesses that attackers already know how to abuse. Delaying updates can leave the device exposed even when everything else seems to be working normally."
+      },
+      {
+        title: "No screen lock or weak screen lock",
+        desc: "There is no lock, or the PIN is easy to guess like 0000, 1111, or 1234.",
+        severity: "high",
+        weight: 8,
+        fix: "Use a strong passcode, Face ID, Touch ID, fingerprint, or another secure lock.",
+        explanation: "A weak or missing lock screen makes it easier for someone with physical access to read messages, reset accounts, open apps, or steal stored information."
+      },
+      {
+        title: "Same password is reused on multiple accounts",
+        desc: "One stolen password could unlock several accounts.",
+        severity: "critical",
+        weight: 11,
+        fix: "Use a password manager and create a different password for every account.",
+        explanation: "Password reuse turns one stolen password into many stolen accounts. If one website is breached, attackers may try the same password on email, banking, shopping, and social media accounts."
+      },
+      {
+        title: "Two-factor authentication is not enabled",
+        desc: "Important accounts only require a password to sign in.",
+        severity: "high",
+        weight: 8,
+        fix: "Enable two-factor authentication on email, banking, school, work, and social accounts.",
+        explanation: "Two-factor authentication adds another step beyond the password. Even if the password is stolen, the attacker still has a harder time signing in."
+      },
+      {
+        title: "Device connects automatically to public Wi-Fi",
+        desc: "The device joins coffee shop, airport, school, or hotel networks without asking.",
+        severity: "medium",
+        weight: 5,
+        fix: "Disable auto-join for public Wi-Fi networks you do not fully trust.",
+        explanation: "Public Wi-Fi can be impersonated or monitored. Auto-joining networks increases the chance of connecting to an unsafe or fake network without noticing."
+      },
+      {
+        title: "Bluetooth is always on and discoverable",
+        desc: "Nearby devices can find it even when you are not pairing anything.",
+        severity: "medium",
+        weight: 4,
+        fix: "Turn off Bluetooth discovery when you are not pairing a device.",
+        explanation: "A discoverable Bluetooth device is easier for nearby people to find and target. Keeping it hidden when not needed reduces unnecessary exposure."
+      },
+      {
+        title: "Apps have too many permissions",
+        desc: "Apps can access location, camera, microphone, contacts, or files when they do not need to.",
+        severity: "medium",
+        weight: 5,
+        fix: "Review app permissions and remove anything unnecessary.",
+        explanation: "Excessive permissions give apps access to information they may not need. If an app is malicious, compromised, or poorly designed, those permissions can increase the damage."
+      },
+      {
+        title: "Important data is not backed up",
+        desc: "Photos, documents, or school/work files would be lost if the device failed.",
+        severity: "high",
+        weight: 7,
+        fix: "Set up automatic cloud or external backups.",
+        explanation: "Backups protect you from device failure, accidental deletion, theft, and ransomware. Without backups, important data can disappear permanently."
+      },
+      {
+        title: "Old accounts are still active",
+        desc: "Unused apps, stores, games, forums, or services still have your information.",
+        severity: "medium",
+        weight: 4,
+        fix: "Close accounts you no longer use and delete stored payment details.",
+        explanation: "Old accounts can still be breached, guessed, or abused. If they contain personal details or payment information, they remain part of your security risk."
+      },
+      {
+        title: "Router still uses default admin login",
+        desc: "The Wi-Fi password may be changed, but the router admin password is still default.",
+        severity: "critical",
+        weight: 10,
+        fix: "Log in to the router settings and change the admin password.",
+        explanation: "The router controls the network. If the admin login is weak or default, someone may change settings, redirect traffic, or weaken the entire network."
+      },
+      {
+        title: "Wi-Fi uses weak security",
+        desc: "The network uses WEP, open Wi-Fi, or an easy Wi-Fi password.",
+        severity: "critical",
+        weight: 10,
+        fix: "Use WPA2 or WPA3 with a strong Wi-Fi password.",
+        explanation: "Weak Wi-Fi security can let unauthorized users join the network, monitor traffic, use your internet connection, or attack other devices inside the network."
+      },
+      {
+        title: "Unknown apps or extensions are installed",
+        desc: "There are browser extensions, APKs, profiles, or apps you do not recognize.",
+        severity: "high",
+        weight: 7,
+        fix: "Remove unknown apps, browser extensions, and configuration profiles.",
+        explanation: "Unknown software may track browsing, show unwanted ads, change settings, steal data, or create a hidden path into the device."
+      },
+      {
+        title: "Security software or built-in protection is off",
+        desc: "Antivirus, firewall, browser protection, or device protection is disabled.",
+        severity: "high",
+        weight: 7,
+        fix: "Turn built-in protection back on and run a security scan.",
+        explanation: "Firewalls, antivirus tools, browser protections, and built-in device security features help block common threats. Turning them off removes an important layer of defense."
+      },
+      {
+        title: "Device is shared without separate users",
+        desc: "Multiple people use the same login, browser, files, and saved passwords.",
+        severity: "medium",
+        weight: 4,
+        fix: "Create separate user accounts and avoid sharing saved passwords.",
+        explanation: "Shared accounts make it harder to protect private files and passwords. Separate users reduce accidental access and make each person's activity easier to manage."
+      },
+      {
+        title: "Payment information is saved everywhere",
+        desc: "Cards are saved in stores, browsers, apps, or old accounts that are rarely used.",
+        severity: "medium",
+        weight: 4,
+        fix: "Remove saved cards from accounts that do not need them.",
+        explanation: "Saved payment details increase the impact of an account takeover. Removing unnecessary saved cards limits what an attacker can do."
+      },
+      {
+        title: "Pop-ups or suspicious links are often clicked",
+        desc: "The user clicks prize links, urgent warnings, fake virus alerts, or unknown messages.",
+        severity: "high",
+        weight: 8,
+        fix: "Do not click urgent or suspicious links. Go directly to the official website instead.",
+        explanation: "Phishing messages often create panic or curiosity so users click quickly. Going directly to the official website avoids many fake login pages and scam links."
+      },
+      {
+        title: "Lost-device tracking is off",
+        desc: "Find My iPhone, Find My Device, or similar tracking is disabled.",
+        severity: "medium",
+        weight: 4,
+        fix: "Enable lost-device tracking and remote lock features.",
+        explanation: "Lost-device tools can help locate, lock, or erase a missing device. Without them, a lost phone or laptop may expose personal information for longer."
+      },
+      {
+        title: "Sensitive notifications show on the lock screen",
+        desc: "Texts, codes, emails, or private alerts can be read without unlocking the device.",
+        severity: "low",
+        weight: 3,
+        fix: "Hide notification previews until the device is unlocked.",
+        explanation: "Lock-screen notifications can reveal verification codes, private messages, email subjects, and other sensitive information to anyone nearby."
+      },
+      {
+        title: "No regular password review",
+        desc: "Passwords have not been checked for leaks, weakness, or reuse in a long time.",
+        severity: "low",
+        weight: 3,
+        fix: "Use a password manager or built-in password checkup tool to review passwords.",
+        explanation: "Passwords can become unsafe over time because of data breaches or reuse. Regular reviews help find weak, repeated, or exposed passwords before they cause damage."
+      }
+    ];
+
+    const checklist = document.getElementById("checklist");
+    const form = document.getElementById("securityForm");
+    const scoreNumber = document.getElementById("scoreNumber");
+    const scoreLabel = document.getElementById("scoreLabel");
+    const scoreMessage = document.getElementById("scoreMessage");
+    const meterPointer = document.getElementById("meterPointer");
+    const tips = document.getElementById("tips");
+    const resetButton = document.getElementById("resetButton");
+    const scoreCard = document.getElementById("scoreCard");
+    const reportSection = document.getElementById("reportSection");
+    const reportBody = document.getElementById("reportBody");
+    const viewReportButton = document.getElementById("viewReportButton");
+
+    const rotatingContext = [
+      {
+        type: "Security Fact",
+        title: "Default passwords are still a problem.",
+        text: "A surprising number of cameras, routers, and smart devices are still exposed because the original admin password was never changed."
+      },
+      {
+        type: "Real-World Incident",
+        title: "The Mirai botnet spread through weak IoT logins.",
+        text: "Mirai became known for finding internet-connected devices that still used default or weak usernames and passwords."
+      },
+      {
+        type: "Security Tip",
+        title: "Patch the boring stuff first.",
+        text: "Phones, routers, browsers, and apps are common targets. Keeping them updated closes many known openings."
+      },
+      {
+        type: "Security Fact",
+        title: "Password reuse is a chain reaction.",
+        text: "When one account leaks, attackers often try the same email and password on other sites to see what else opens."
+      },
+      {
+        type: "Real-World Incident",
+        title: "Credential stuffing keeps working.",
+        text: "Many account break-ins do not start with hacking. They start with old leaked passwords being reused somewhere else."
+      },
+      {
+        type: "Security Tip",
+        title: "Two-factor authentication buys you time.",
+        text: "If someone gets your password, a second sign-in step can still block them from getting in."
+      },
+      {
+        type: "Security Fact",
+        title: "Public Wi-Fi is not automatically private.",
+        text: "Anyone nearby can create a network name that looks familiar. Auto-join makes that risk easier to miss."
+      },
+      {
+        type: "Security Tip",
+        title: "Treat urgent messages with suspicion.",
+        text: "Scammers want you to panic, click fast, and think later. Slowing down is a security tool."
+      },
+      {
+        type: "Security Fact",
+        title: "Backups are damage control.",
+        text: "A good backup can turn a stolen, broken, or infected device from a disaster into an inconvenience."
+      },
+      {
+        type: "Real-World Incident",
+        title: "Ransomware often punishes weak backups.",
+        text: "Victims without clean backups have fewer choices when files are locked or destroyed."
+      },
+      {
+        type: "Security Fact",
+        title: "Browser extensions can see a lot.",
+        text: "Some extensions can read or change data on websites you visit. Unknown ones deserve a second look."
+      },
+      {
+        type: "Security Tip",
+        title: "Permissions should be earned.",
+        text: "A flashlight, wallpaper app, or game probably does not need contacts, microphone, and exact location access."
+      },
+      {
+        type: "Security Fact",
+        title: "Lock screens protect more than the screen.",
+        text: "A weak lock can expose saved accounts, private messages, photos, email, and reset codes."
+      },
+      {
+        type: "Security Tip",
+        title: "Old accounts still count.",
+        text: "Even if you forgot about an account, it may still hold personal info, saved cards, or a reused password."
+      },
+      {
+        type: "Security Fact",
+        title: "Your router is the front door.",
+        text: "If router settings are weak, everything connected to that network can become easier to attack."
+      }
+    ];
+
+    const securityStatements = [
+      {
+        title: "No setup is bulletproof.",
+        text: "The goal is to make your device harder to break into than the next easy target. Small fixes like updates, stronger passwords, and two-factor authentication make a real difference."
+      },
+      {
+        title: "Most attacks start with something simple.",
+        text: "A reused password, an ignored update, or one bad link can be enough. Taking care of the basics removes a lot of the easy openings."
+      },
+      {
+        title: "Convenience can create risk.",
+        text: "Saved passwords, saved cards, open Wi-Fi, and lock-screen previews are easy to use, but they can also expose more than you expect."
+      },
+      {
+        title: "Updates matter more than people think.",
+        text: "When updates are skipped, known security holes stay open. Keeping devices and apps current is one of the simplest ways to stay safer."
+      },
+      {
+        title: "Passwords should not do all the work.",
+        text: "Even a strong password can be stolen. Two-factor authentication gives your important accounts another layer of protection."
+      },
+      {
+        title: "Default settings are not always safe settings.",
+        text: "Routers, cameras, apps, and accounts often need a security review after setup. Changing defaults can prevent easy access."
+      },
+      {
+        title: "If you do not use it, remove it.",
+        text: "Old apps, extensions, accounts, and saved payment methods create extra places for problems to happen. Keeping less exposed is usually safer."
+      },
+      {
+        title: "Backups are part of security.",
+        text: "A good backup can save you from theft, broken devices, accidental deletion, or ransomware. Important files should not live in only one place."
+      },
+      {
+        title: "Be careful with urgent messages.",
+        text: "Scams often try to rush you. When a message says there is an emergency, slow down and go directly to the official website or app."
+      },
+      {
+        title: "Security is a habit, not a one-time setup.",
+        text: "Checking passwords, permissions, updates, and account activity every so often helps catch problems before they become serious."
+      }
+    ];
+
+    const maxWeight = risks.reduce((total, risk) => total + risk.weight, 0);
+
+    function shuffleArray(array) {
+      return [...array].sort(() => Math.random() - 0.5);
+    }
+
+    function setRandomContextCards() {
+      const cards = shuffleArray(rotatingContext).slice(0, 3);
+      const targets = [
+        ["contextTypeOne", "contextTitleOne", "contextTextOne"],
+        ["contextTypeTwo", "contextTitleTwo", "contextTextTwo"],
+        ["contextTypeThree", "contextTitleThree", "contextTextThree"]
+      ];
+
+      cards.forEach((card, index) => {
+        document.getElementById(targets[index][0]).textContent = card.type;
+        document.getElementById(targets[index][1]).textContent = card.title;
+        document.getElementById(targets[index][2]).textContent = card.text;
+      });
+    }
+
+    function setRandomSecurityStatement() {
+      const title = document.getElementById("securityStatementTitle");
+      const text = document.getElementById("securityStatementText");
+      const randomStatement = securityStatements[Math.floor(Math.random() * securityStatements.length)];
+      title.textContent = randomStatement.title;
+      text.textContent = randomStatement.text;
+    }
+
+    function buildChecklist() {
+      risks.forEach((risk, index) => {
+        const label = document.createElement("label");
+        label.className = "item";
+        label.innerHTML = `
+          <input type="checkbox" name="risk" value="${index}" />
+          <span class="fake-box" aria-hidden="true"></span>
+          <span class="item-copy">
+            <strong>${risk.title}</strong>
+            <span>${risk.desc}</span>
+          </span>
+          <span class="pill ${risk.severity}">${risk.severity}</span>
+        `;
+        checklist.appendChild(label);
+      });
+    }
+
+    function getSelectedRisks() {
+      return Array.from(document.querySelectorAll('input[name="risk"]:checked'))
+        .map(input => risks[Number(input.value)]);
+    }
+
+    function getScore(selectedRisks) {
+      const total = selectedRisks.reduce((sum, risk) => sum + risk.weight, 0);
+      if (total === 0) return 1;
+      return Math.min(100, Math.max(1, Math.round((total / maxWeight) * 99 + 1)));
+    }
+
+    function getScoreColor(score) {
+      if (score <= 20) return "#16a34a";
+      if (score <= 40) return "#84cc16";
+      if (score <= 60) return "#ca8a04";
+      if (score <= 80) return "#ea580c";
+      return "#dc2626";
+    }
+
+    function getScoreLabel(score) {
+      if (score <= 20) return "Very Secure";
+      if (score <= 40) return "Mostly Secure";
+      if (score <= 60) return "Moderate Risk";
+      if (score <= 80) return "High Risk";
+      return "Critical Risk";
+    }
+
+    function getScoreMessage(score, selectedCount) {
+      if (selectedCount === 0) return "Great job. None of the listed risks were selected, so your setup looks very secure based on this checklist.";
+      if (score <= 20) return "Your setup has only a few minor risks. Clean those up and you will be in excellent shape.";
+      if (score <= 40) return "You are doing okay, but a few security habits need attention before they become bigger problems.";
+      if (score <= 60) return "Your device or accounts have several risks. Focus on passwords, updates, and two-factor authentication first.";
+      if (score <= 80) return "This setup is risky. Fix critical and high severity items as soon as possible.";
+      return "This setup is very insecure. Change default passwords, update devices, and protect important accounts immediately.";
+    }
+
+    function renderFullReport(selectedRisks) {
+      const selectedTitles = new Set(selectedRisks.map(risk => risk.title));
+      reportBody.innerHTML = "";
+
+      risks.forEach((risk, index) => {
+        const wasSelected = selectedTitles.has(risk.title);
+        const article = document.createElement("article");
+        article.className = "report-item";
+        article.innerHTML = `
+          <div class="report-title-row">
+            <h3>${index + 1}. ${risk.title}</h3>
+            <span class="report-status ${wasSelected ? "status-selected" : "status-clear"}">${wasSelected ? "Needs Attention" : "Not Selected"}</span>
+          </div>
+          <p><strong>Why it matters:</strong> ${risk.explanation}</p>
+          <p><strong>Recommended remediation:</strong> ${risk.fix}</p>
+          <p><strong>Severity:</strong> ${risk.severity.toUpperCase()} | <strong>Risk weight:</strong> ${risk.weight}</p>
+        `;
+        reportBody.appendChild(article);
+      });
+    }
+
+    function renderTips(selectedRisks) {
+      tips.innerHTML = "";
+
+      if (selectedRisks.length === 0) {
+        tips.innerHTML = '<div class="tip"><strong>Nice:</strong> No risks selected. Keep updating devices, using strong passwords, and reviewing permissions.</div>';
+        return;
+      }
+
+      const severityOrder = { critical: 4, high: 3, medium: 2, low: 1 };
+      const topRisks = [...selectedRisks]
+        .sort((a, b) => severityOrder[b.severity] - severityOrder[a.severity] || b.weight - a.weight)
+        .slice(0, 4);
+
+      topRisks.forEach(risk => {
+        const div = document.createElement("div");
+        div.className = "tip";
+        div.innerHTML = `<strong>${risk.title}:</strong> ${risk.fix}`;
+        tips.appendChild(div);
+      });
+    }
+
+    function updatePreview() {
+      return;
+    }
+
+    function updateScore() {
+      const selected = getSelectedRisks();
+      const score = getScore(selected);
+      const color = getScoreColor(score);
+      const label = getScoreLabel(score);
+
+      scoreNumber.textContent = score;
+      scoreNumber.style.color = color;
+      scoreNumber.style.textShadow = `0 18px 55px ${color}55`;
+      scoreLabel.textContent = label;
+      scoreMessage.textContent = getScoreMessage(score, selected.length);
+      meterPointer.style.left = `${score - 1}%`;
+
+      renderTips(selected);
+      renderFullReport(selected);
+      reportSection.classList.add("visible");
+      reportBody.classList.remove("open");
+      viewReportButton.textContent = "View Security Report";
+      updatePreview();
+
+      scoreCard.classList.remove("result-pop");
+      void scoreCard.offsetWidth;
+      scoreCard.classList.add("result-pop");
+    }
+
+    checklist.addEventListener("change", updatePreview);
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      updateScore();
+      scoreCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    viewReportButton.addEventListener("click", () => {
+      const isOpen = reportBody.classList.toggle("open");
+      viewReportButton.textContent = isOpen ? "Hide Security Report" : "View Security Report";
+      if (isOpen) {
+        reportSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+
+    resetButton.addEventListener("click", () => {
+      form.reset();
+      scoreNumber.textContent = "1";
+      scoreNumber.style.color = "#16a34a";
+      scoreNumber.style.textShadow = "0 18px 55px rgba(34, 197, 94, 0.3)";
+      scoreLabel.textContent = "Very Secure";
+      scoreMessage.textContent = "Nothing risky has been checked yet. Submit the checklist to see your result.";
+      meterPointer.style.left = "0%";
+      tips.innerHTML = '<div class="tip"><strong>Start here:</strong> Choose the risks that apply, then submit to get focused advice.</div>';
+      reportSection.classList.remove("visible");
+      reportBody.classList.remove("open");
+      reportBody.innerHTML = "";
+      viewReportButton.textContent = "View Security Report";
+      updatePreview();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    buildChecklist();
+    setRandomContextCards();
+    setRandomSecurityStatement();
+    updatePreview();
+  </script>
+</body>
+</html>
